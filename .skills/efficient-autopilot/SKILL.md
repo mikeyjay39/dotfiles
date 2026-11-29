@@ -54,6 +54,7 @@ When the human asks for more work on a done or parked story of an existing run, 
 - The instructions apply to that step only. Where they allow more than the hard limits (for example, one live call to a paid API), they win. Tell the worker where to find a secret. Never put a secret value in the instructions.
 - The rerun starts the pipeline again in the run's window. When the run's pipeline still works, the request waits in the queue, and the pipeline does it after its stories. The pipeline pane option `@autopilot-state` (`running` or `ended`) tells which case applies.
 - Each request is in `<run_dir>/reruns/<n>.json`. `summary.md` lists each rerun and its result.
+- A rerun reads the current base of the story's PR from GitHub, and uses it. After the PR below a story merges and its branch is deleted, GitHub changes the base, so the rerun follows. When every story is done, parked, or skipped, a run base branch that is gone from origin does not stop the reruns.
 
 ## What the run does
 

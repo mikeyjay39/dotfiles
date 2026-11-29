@@ -90,6 +90,12 @@ case "$1 $2" in
   "api user") echo tester ;;
   "repo view") echo owner/repo ;;
   "pr view")
+    if [[ "$3" == https://* ]]; then
+      # The current base of PR <n> is in pr-base.<n>, when a test sets it.
+      [[ -f "$MOCK_DIR/pr-base.${3##*/}" ]] || exit 1
+      cat "$MOCK_DIR/pr-base.${3##*/}"
+      exit 0
+    fi
     key=${3//\//_}
     [[ -f "$MOCK_DIR/prs/$key" ]] || exit 1
     cat "$MOCK_DIR/prs/$key" ;;
@@ -336,6 +342,18 @@ run_autopilot || { cat "$MOCK_DIR/stderr"; fail 'base case exited non-zero'; }
 git -C "$MOCK_DIR/repo" log --format=%s tester/gh-1-story-a | grep -qx 'feature setup' || fail 'story A does not contain the base branch commit'
 assert_contains "$run_dir/prompts/decompose.md" 'The base branch of the first story is `feature/epic`' 'decompose prompt'
 ok 'with a base branch, the first story is based on it and its PR targets it'
+
+# The human merges the base branch and deletes it. GitHub moves the PR of story B to main.
+git -C "$MOCK_DIR/repo" push -q origin --delete feature/epic
+pr_b=$(state_of gh-2 pr_url)
+echo main >"$MOCK_DIR/pr-base.${pr_b##*/}"
+(cd "$MOCK_DIR/repo" && "$scripts/start.sh" --rerun "$run_dir" gh-2 fix 'Merge the new base.') >/dev/null ||
+  fail 'start.sh --rerun exited non-zero'
+run_autopilot || { cat "$MOCK_DIR/stderr"; fail 'a rerun stopped because the root branch is gone'; }
+[[ "$(jq -r .status "$run_dir/reruns/1.json")" == done ]] || fail 'the rerun after a merged base is not done'
+[[ "$(state_of gh-2 base_branch)" == main ]] || fail 'the rerun did not take the current PR base'
+assert_contains "$MOCK_DIR/stderr" 'gh-2: the PR base is now main' 'stderr'
+ok 'after the base branch merges and is deleted, a rerun uses the current base of the PR'
 
 setup_case base-missing
 echo feature/nope >"$run_dir/base"
