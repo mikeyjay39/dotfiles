@@ -170,10 +170,42 @@ base_branch_for() {
   echo "$base"
 }
 
+# Uses the origin branch when it exists. A rerun can move the base to a branch, such as the feature
+# branch, that has no local branch in the main checkout.
 base_ref_for() {
   local base
   base=$(state_get "$1" base_branch)
-  if [[ "$base" == "$(root_branch)" ]]; then echo "origin/$base"; else echo "$base"; fi
+  if git -C "$repo" rev-parse --verify -q "refs/remotes/origin/$base" >/dev/null; then
+    echo "origin/$base"
+  else
+    echo "$base"
+  fi
+}
+
+# True when no story needs a build. Then the run only does reruns, and a deleted root branch does
+# not matter.
+all_stories_settled() {
+  local id
+  [[ -r "$plan" && -r "$state" ]] || return 1
+  for id in $(story_ids); do
+    case "$(state_get "$id" status)" in done | parked | skipped) ;; *) return 1 ;; esac
+  done
+}
+
+# When the PR below a story merges and its branch is deleted, GitHub changes the base of the
+# story's PR. A rerun works on the PR's current base, so it never needs the deleted branch.
+sync_base_from_pr() {
+  local id=$1 url current
+  url=$(state_get "$id" pr_url)
+  [[ -n "$url" ]] || return 0
+  if ! current=$(gh pr view "$url" --json baseRefName -q .baseRefName); then
+    log "$id: WARNING: cannot read the PR base. The rerun keeps $(state_get "$id" base_branch)"
+    return 0
+  fi
+  [[ -n "$current" && "$current" != "$(state_get "$id" base_branch)" ]] || return 0
+  log "$id: the PR base is now $current"
+  state_set "$id" base_branch "$(json_string "$current")"
+  git -C "$repo" fetch -q origin "$current" || log "$id: WARNING: cannot fetch $current"
 }
 
 worktree_of() {
@@ -575,6 +607,7 @@ run_rerun() {
   instructions=$(jq -r .instructions "$request")
   state_top phase "\"rerun $n of $id\""
   log "$id: rerun $n: $(jq -r '.steps | join(", ")' "$request")"
+  sync_base_from_pr "$id"
   for step in $(jq -r '.steps[]' "$request"); do
     case "$step" in
       fix)
@@ -675,8 +708,10 @@ main() {
     command -v "$tool" >/dev/null || fail "missing tool: $tool"
   done
   gh auth status >/dev/null 2>&1 || fail 'gh is not logged in'
-  git -C "$repo" ls-remote --exit-code --heads origin "$(root_branch)" >/dev/null ||
-    fail "base branch $(root_branch) is not on origin"
+  if ! git -C "$repo" ls-remote --exit-code --heads origin "$(root_branch)" >/dev/null; then
+    all_stories_settled || fail "base branch $(root_branch) is not on origin"
+    log "base branch $(root_branch) is not on origin (merged). Each rerun uses the current base of its PR."
+  fi
   mkdir -p "$run_dir/prompts" "$run_dir/logs"
   [[ -r "$state" ]] || echo '{"phase": "starting", "stories": {}}' >"$state"
   [[ -r "$plan" ]] || decompose
