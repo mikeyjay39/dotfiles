@@ -61,6 +61,10 @@ return {
 				file_panel = {
 					goto_file = { lhs = "gf", desc = "open file in new tab" },
 				},
+				submit_win = {
+					-- <C-m> is taken by my own mapping
+					comment_review = { lhs = "<C-s>", desc = "comment review", mode = { "n" } },
+				},
 			},
 		},
 		config = function(_, opts)
