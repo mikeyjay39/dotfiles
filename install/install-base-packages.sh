@@ -36,10 +36,12 @@ yay -S --noconfirm \
 	git-crypt \
 	github-cli \
 	jq \
+	imagemagick \
 	inetutils \
 	lazydocker \
 	lsof \
 	man-db \
+	mermaid-cli \
 	neovim \
 	nvm \
 	reflector \

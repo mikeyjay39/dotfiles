@@ -20,7 +20,8 @@ return {
 						vim.cmd("source Session.vim")
 						return
 					end
-					vim.cmd("Obsess")
+					-- Silent, because the "Tracking session" message clears the intro screen
+					vim.cmd("silent Obsess")
 				end,
 			})
 		end,
