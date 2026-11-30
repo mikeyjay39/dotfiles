@@ -10,6 +10,10 @@ return {
 				backend = "kitty", -- Ghostty speaks the kitty graphics protocol
 				processor = "magick_cli",
 				integrations = {}, -- only diagram.nvim draws images; keep markdown image previews off
+				scale_factor = 1.5,
+				-- The default of 50 caps tall diagrams at half the window, whatever the scale_factor.
+				max_height_window_percentage = 80,
+				max_width_window_percentage = 100,
 			},
 		},
 	},
