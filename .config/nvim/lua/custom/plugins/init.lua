@@ -8,6 +8,7 @@ return {
 	require("custom.plugins.colorschemes"),
 	require("custom.plugins.conform"), -- Autoformat
 	require("custom.plugins.copilot"),
+	require("custom.plugins.diagram"),
 	require("custom.plugins.diffview"),
 	require("custom.plugins.fzf-lua"),
 	require("custom.plugins.gitsigns"),
