@@ -20,6 +20,7 @@ return {
 	require("custom.plugins.nvim-dap-virtual-text"),
 	require("custom.plugins.nvim-jdtls"),
 	require("custom.plugins.nvim-treesitter"),
+	require("custom.plugins.octo"),
 	require("custom.plugins.plenary"),
 	require("custom.plugins.rustaceanvim"),
 	require("custom.plugins.smear-cursor"),
