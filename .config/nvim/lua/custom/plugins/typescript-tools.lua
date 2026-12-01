@@ -44,6 +44,11 @@ return {
 				},
 				root_dir = function(bufnr, on_dir)
 					local path = vim.api.nvim_buf_get_name(bufnr)
+					-- Virtual buffers (octo://, fugitive://, diffview://) have no file on
+					-- disk, and tsserver fails on them with "Invalid buffer name!".
+					if not path:match("^/") then
+						return
+					end
 					-- Prefer monorepo root (pnpm/nx) over per-package tsconfig.json.
 					-- Important for git worktrees and nested libs/* projects.
 					on_dir(monorepo_root(path))
