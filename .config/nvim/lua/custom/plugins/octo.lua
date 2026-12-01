@@ -89,6 +89,11 @@ return {
 				desc = "Review GitHub PullRequest",
 			},
 			{
+				"<leader>ou",
+				"<CMD>Octo pr url<CR>",
+				desc = "Copy GitHub PullRequest URL",
+			},
+			{
 				"<leader>oc",
 				"<CMD>Octo comment add<CR>",
 				desc = "Leave PR comment",
