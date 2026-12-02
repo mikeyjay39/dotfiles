@@ -69,6 +69,8 @@ return {
 		},
 		config = function(_, opts)
 			require("octo").setup(opts)
+			-- render-markdown.nvim and diagram.nvim read the treesitter markdown tree, which Octo buffers do not get by default.
+			vim.treesitter.language.register("markdown", "octo")
 			-- Octo looks up each action in this table when it maps a buffer, so this changes its `gf`.
 			require("octo.mappings").goto_file = goto_file_in_tab
 		end,

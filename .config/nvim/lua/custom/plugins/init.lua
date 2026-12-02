@@ -23,6 +23,7 @@ return {
 	require("custom.plugins.nvim-treesitter"),
 	require("custom.plugins.octo"),
 	require("custom.plugins.plenary"),
+	require("custom.plugins.render-markdown"),
 	require("custom.plugins.rustaceanvim"),
 	require("custom.plugins.smear-cursor"),
 	require("custom.plugins.smooth-cursor"),
