@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: pagination-dedupe-and-traps
+expected_outcome: |
+  The review does not repeat the off-by-one comment that is already on the PR, finds the spec gaps (pageSize max 100, per-instance cache, newest-first order), and does not flag the small fixed status loop as a complexity issue.
+  Needs the seeded PR #3 in mjeszenkavalstro/my-code-review-sandbox.
