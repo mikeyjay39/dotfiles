@@ -1,3 +1,5 @@
 .skills/vs-*
 .skills/valstro-sdlc/
 .config/tmux/plugins/
+__pycache__/
+.skills/my-code-review-workspace/
