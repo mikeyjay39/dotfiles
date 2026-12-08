@@ -3,3 +3,27 @@
 .config/tmux/plugins/
 __pycache__/
 .skills/my-code-review-workspace/
+
+/.claude/*
+!/.claude/CLAUDE.md
+!/.claude/settings.json
+!/.claude/skills
+!/.claude/statusline.sh
+
+# Cursor: track only the config.
+/.cursor/*
+!/.cursor/.gitignore
+!/.cursor/commands/
+!/.cursor/hooks/
+!/.cursor/hooks.json
+!/.cursor/rules/
+!/.cursor/skills
+
+# Skills that Claude syncs from the account.
+/.skills/synced/
+
+# App caches and telemetry in ~/.config.
+/.config/cursor/
+/.config/github-copilot/
+/.config/go/telemetry/
+/.config/google-chrome-for-testing/
