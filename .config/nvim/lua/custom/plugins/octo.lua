@@ -48,6 +48,22 @@ local function goto_file_in_tab()
 	vim.api.nvim_win_set_cursor(0, { math.max(1, math.min(line or 1, last_line)), 0 })
 end
 
+--- Turns on line wrap in Octo's review diff windows. Octo has no option for it, and `:diffthis`
+--- turns `wrap` off after Octo applies its window options. A global `diffopt+=followwrap` would
+--- also change other diff tools, so this sets `wrap` only after Octo shows each diff.
+local function wrap_review_diffs()
+	local FileEntry = require("octo.reviews.file-entry").FileEntry
+	local show_diff = FileEntry.show_diff
+	FileEntry.show_diff = function(self, ...)
+		show_diff(self, ...)
+		for _, bufid in ipairs({ self.left_bufid, self.right_bufid }) do
+			for _, winid in ipairs(vim.fn.win_findbuf(bufid)) do
+				vim.wo[winid].wrap = true
+			end
+		end
+	end
+end
+
 return {
 	{
 		"pwntester/octo.nvim",
@@ -73,6 +89,7 @@ return {
 			vim.treesitter.language.register("markdown", "octo")
 			-- Octo looks up each action in this table when it maps a buffer, so this changes its `gf`.
 			require("octo.mappings").goto_file = goto_file_in_tab
+			wrap_review_diffs()
 		end,
 		keys = {
 			{
