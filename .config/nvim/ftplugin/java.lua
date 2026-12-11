@@ -46,7 +46,8 @@ vim.fn.mkdir(workspace_dir, "p")
 local config = {
 	name = "jdtls",
 	cmd = {
-		"/usr/lib/jvm/java-21-openjdk/bin/java",
+		-- jdtls 1.63+ needs a Java 25+ runtime to start; the project still builds against its own JDK.
+		"/usr/lib/jvm/java-27-openjdk/bin/java",
 		"-jar",
 		vim.fn.glob("/usr/share/java/jdtls/plugins/org.eclipse.equinox.launcher_*.jar"),
 		"-configuration",
