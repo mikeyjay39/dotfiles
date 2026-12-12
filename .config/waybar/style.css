@@ -74,6 +74,33 @@ window#waybar.hidden {
   font-weight: bold;
 }
 
+#workspaces {
+  background: #1a1b26; /* Same as Arch icon */
+  border-radius: 0;
+  margin: 6px 0;
+  padding: 0px 6px;
+}
+
+#workspaces button {
+  color: #c0caf5; /* Foreground */
+  background: transparent;
+  padding: 4px 4px;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+#workspaces button.occupied {
+  color: #9ece6a; /* Green */
+}
+
+#workspaces button.active {
+  color: #7aa2f7; /* Blue */
+  text-shadow: 0 0 4px #7dcfff; /* Cyan glow */
+}
+
+#workspaces button:hover {
+  color: #bb9af7; /* Magenta on hover */
+}
+
 #clock {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
@@ -153,34 +180,6 @@ window#waybar.hidden {
   color: #ffffff;
   background: rgba(122, 162, 247, 0.3); /* stronger hover */
   font-weight: bold;
-}
-
-/* Modules center */
-#workspaces {
-  background: rgba(26, 27, 38, 0.7);
-  border-radius: 10px;
-  margin: 6px 5px;
-  padding: 0px 6px;
-}
-
-#workspaces button {
-  color: #c0caf5; /* Foreground */
-  background: transparent;
-  padding: 4px 4px;
-  transition: color 0.3s ease, text-shadow 0.3s ease;
-}
-
-#workspaces button.occupied {
-  color: #9ece6a; /* Green */
-}
-
-#workspaces button.active {
-  color: #7aa2f7; /* Blue */
-  text-shadow: 0 0 4px #7dcfff; /* Cyan glow */
-}
-
-#workspaces button:hover {
-  color: #bb9af7; /* Magenta on hover */
 }
 
 /* Modules right */

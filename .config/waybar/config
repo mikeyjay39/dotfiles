@@ -8,6 +8,7 @@
   "gtk-layer-shell": true,
   "modules-left": [
     "custom/archicon",
+    "hyprland/workspaces",
     "clock",
     "cpu",
     "memory",
@@ -15,9 +16,6 @@
     "temperature",
     "custom/weather",
     "custom/currency"
-  ],
-  "modules-center": [
-    "hyprland/workspaces"
   ],
   "modules-right": [
     "wlr/taskbar",
