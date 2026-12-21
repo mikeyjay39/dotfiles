@@ -40,18 +40,13 @@ window#waybar.hidden {
 
 /* Separation to the left */
 #custom-archicon,
-#cpu,
-#custom-weather,
-#idle_inhibitor {
+#clock {
   margin-left: 5px;
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
 }
 
 /* Separation to the right */
-#clock,
-#temperature,
-#custom-currency,
 #language {
   margin-right: 5px;
   border-top-right-radius: 10px;
@@ -76,8 +71,8 @@ window#waybar.hidden {
 
 #workspaces {
   background: #1a1b26; /* Same as Arch icon */
-  border-radius: 0;
-  margin: 6px 0;
+  border-radius: 0 10px 10px 0;
+  margin: 6px 5px 6px 0;
   padding: 0px 6px;
 }
 
@@ -101,15 +96,45 @@ window#waybar.hidden {
   color: #bb9af7; /* Magenta on hover */
 }
 
+/* Modules right */
+#taskbar {
+  background: transparent;
+  border-radius: 10px;
+  padding: 0px 5px;
+  margin: 6px 5px;
+}
+
+#taskbar button {
+  padding: 0px 5px;
+  margin: 0px 3px;
+  border-radius: 6px;
+  transition: background 0.3s ease;
+}
+
+#taskbar button.active {
+  background: rgba(122, 162, 247, 0.2); /* Blue tint */
+}
+
+#taskbar button:hover {
+  background: rgba(122, 162, 247, 0.3); /* stronger hover */
+}
+
 #clock {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
+  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #clock:hover {
   color: #ffffff;
   background: rgba(122, 162, 247, 0.3); /* stronger hover */
   font-weight: bold;
+}
+
+/* One shadow for each group, so its modules look like one block. */
+#metrics,
+#controls {
+  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #cpu {
@@ -182,34 +207,10 @@ window#waybar.hidden {
   font-weight: bold;
 }
 
-/* Modules right */
-#taskbar {
-  background: transparent;
-  border-radius: 10px;
-  padding: 0px 5px;
-  margin: 6px 5px;
-}
-
-#taskbar button {
-  padding: 0px 5px;
-  margin: 0px 3px;
-  border-radius: 6px;
-  transition: background 0.3s ease;
-}
-
-#taskbar button.active {
-  background: rgba(122, 162, 247, 0.2); /* Blue tint */
-}
-
-#taskbar button:hover {
-  background: rgba(122, 162, 247, 0.3); /* stronger hover */
-}
-
 #idle_inhibitor {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
   padding-right: 15px;
-  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #idle_inhibitor:hover {
@@ -221,7 +222,6 @@ window#waybar.hidden {
 #pulseaudio {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
-  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #pulseaudio:hover {
@@ -233,14 +233,12 @@ window#waybar.hidden {
 #pulseaudio_slider {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
-  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #network {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
   padding-right: 13px;
-  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #network:hover {
@@ -253,7 +251,6 @@ window#waybar.hidden {
   color: #E5F3FD;
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   padding-right: 15px;
-  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #battery:hover {
@@ -266,7 +263,6 @@ window#waybar.hidden {
   background: rgba(128, 128, 128, 0.5); /* Transparent gray */
   color: #E5F3FD;
   padding-right: 15px;
-  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.5); /* Subtle shadow */
 }
 
 #language:hover {
