@@ -45,7 +45,7 @@
     "modules": ["idle_inhibitor", "pulseaudio_slider", "pulseaudio", "network", "battery", "hyprland/language"]
   },
   "cpu": {
-    "format": "{usage}% ",
+    "format": "{usage}% 󰻠",
     "tooltip": true,
     "tooltip-format": "CPU usage: {usage}%\nCores: {cores}"
   },
