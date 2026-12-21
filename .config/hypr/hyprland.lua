@@ -538,6 +538,22 @@ local function newWorkspaceWithTerminal()
 	hl.dispatch(hl.dsp.exec_cmd(terminal))
 end
 
+-- dwindle has no "equalize" message. splitratio acts on the split of the active window,
+-- so set it for each tiled window, then focus the first window again.
+local function evenOutSplits()
+	local activeWindow = hl.get_active_window()
+	if not activeWindow then
+		return
+	end
+	for _, window in ipairs(hl.get_active_workspace():get_windows()) do
+		if not window.floating then
+			hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+			hl.dispatch(hl.dsp.layout("splitratio 1 exact"))
+		end
+	end
+	hl.dispatch(hl.dsp.focus({ window = "address:" .. activeWindow.address }))
+end
+
 local function bindDigitsToWorkspaces()
 	for i = 1, 10 do
 		hl.bind(tostring(i % 10), hl.dsp.focus({ workspace = i }), { description = "Go to workspace " .. i })
@@ -579,6 +595,8 @@ local function bindPaneKeys()
 	hl.bind("right", hl.dsp.focus({ direction = "r" }), { description = "Focus right" })
 	hl.bind("up", hl.dsp.focus({ direction = "u" }), { description = "Focus up" })
 	hl.bind("down", hl.dsp.focus({ direction = "d" }), { description = "Focus down" })
+	-- tmux "E" is select-layout -E (spread panes evenly).
+	hl.bind("SHIFT + e", evenOutSplits, { description = "Even out splits" })
 	-- "!" is SHIFT + 1. tmux break-pane moves a pane to its own window.
 	hl.bind("SHIFT + 1", hl.dsp.window.move({ workspace = "empty", follow = true }), { description = "Move window to an empty workspace" })
 end
