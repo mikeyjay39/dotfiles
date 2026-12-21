@@ -520,9 +520,17 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true,
 -- Recovery if stuck: hyprctl dispatch 'hl.dsp.submap("reset")'
 local PREFIX_SUBMAP = "prefix"
 local RESIZE_STEP = 20
+local RESIZE_SUBMAP = "resize"
+local resizeDirections = {
+	{ key = "left", x = -RESIZE_STEP, y = 0 },
+	{ key = "right", x = RESIZE_STEP, y = 0 },
+	{ key = "up", x = 0, y = -RESIZE_STEP },
+	{ key = "down", x = 0, y = RESIZE_STEP },
+}
 local windowFinder = "~/.scripts/hypr-window-finder.sh"
 local moveWindowPrompt = "~/.scripts/hypr-move-window-prompt.sh"
 local keybindList = "~/.scripts/hypr-keybind-list.sh"
+local renameWorkspacePrompt = "~/.scripts/hypr-rename-workspace-prompt.sh"
 
 -- Hyprland has no "new workspace" dispatcher. Focus the first empty workspace, then open a terminal.
 local function newWorkspaceWithTerminal()
@@ -533,6 +541,28 @@ end
 local function bindDigitsToWorkspaces()
 	for i = 1, 10 do
 		hl.bind(tostring(i % 10), hl.dsp.focus({ workspace = i }), { description = "Go to workspace " .. i })
+	end
+end
+
+local function resizeActiveWindow(direction)
+	return hl.dsp.window.resize({ x = direction.x, y = direction.y, relative = true })
+end
+
+-- tmux repeats CTRL + arrow without the prefix. The first press resizes, then enters the resize mode.
+local function bindResizeEntryKeys()
+	for _, direction in ipairs(resizeDirections) do
+		hl.bind("CTRL + " .. direction.key, function()
+			hl.dispatch(resizeActiveWindow(direction))
+			hl.dispatch(hl.dsp.submap(RESIZE_SUBMAP))
+		end, { description = "Resize " .. direction.key .. " and enter resize mode" })
+	end
+end
+
+local function bindResizeModeKeys()
+	for _, direction in ipairs(resizeDirections) do
+		local options = { repeating = true, description = "Resize " .. direction.key }
+		hl.bind(direction.key, resizeActiveWindow(direction), options)
+		hl.bind("CTRL + " .. direction.key, resizeActiveWindow(direction), options)
 	end
 end
 
@@ -549,10 +579,6 @@ local function bindPaneKeys()
 	hl.bind("right", hl.dsp.focus({ direction = "r" }), { description = "Focus right" })
 	hl.bind("up", hl.dsp.focus({ direction = "u" }), { description = "Focus up" })
 	hl.bind("down", hl.dsp.focus({ direction = "d" }), { description = "Focus down" })
-	hl.bind("CTRL + left", hl.dsp.window.resize({ x = -RESIZE_STEP, y = 0, relative = true }), { description = "Resize left" })
-	hl.bind("CTRL + right", hl.dsp.window.resize({ x = RESIZE_STEP, y = 0, relative = true }), { description = "Resize right" })
-	hl.bind("CTRL + up", hl.dsp.window.resize({ x = 0, y = -RESIZE_STEP, relative = true }), { description = "Resize up" })
-	hl.bind("CTRL + down", hl.dsp.window.resize({ x = 0, y = RESIZE_STEP, relative = true }), { description = "Resize down" })
 	-- "!" is SHIFT + 1. tmux break-pane moves a pane to its own window.
 	hl.bind("SHIFT + 1", hl.dsp.window.move({ workspace = "empty", follow = true }), { description = "Move window to an empty workspace" })
 end
@@ -568,6 +594,8 @@ local function bindWindowKeys()
 	hl.bind("period", hl.dsp.exec_cmd(moveWindowPrompt), { description = "Move window to a workspace" })
 	-- tmux "?" is list-keys. "?" is SHIFT + slash.
 	hl.bind("SHIFT + slash", hl.dsp.exec_cmd(keybindList), { description = "List keybinds" })
+	-- tmux "$" is rename-session. "$" is SHIFT + 4.
+	hl.bind("SHIFT + 4", hl.dsp.exec_cmd(renameWorkspacePrompt), { description = "Rename workspace" })
 	bindDigitsToWorkspaces()
 end
 
@@ -578,7 +606,16 @@ hl.bind(mainMod .. " + SUPER_L", hl.dsp.submap(PREFIX_SUBMAP), { release = true,
 hl.define_submap(PREFIX_SUBMAP, "reset", function()
 	bindWindowKeys()
 	bindPaneKeys()
+	bindResizeEntryKeys()
 	hl.bind("Escape", hl.dsp.submap("reset"), { description = "Cancel prefix" })
 	hl.bind(mainMod .. " + SUPER_L", hl.dsp.submap("reset"), { release = true, description = "Cancel prefix" })
 	hl.bind("catchall", hl.dsp.submap("reset"), { description = "Cancel prefix (any other key)" })
+end)
+
+-- The resize mode has no automatic reset. Escape or a SUPER tap ends it.
+-- Do not add a catchall: it also runs for the arrow keys, which ends the mode.
+hl.define_submap(RESIZE_SUBMAP, function()
+	bindResizeModeKeys()
+	hl.bind("Escape", hl.dsp.submap("reset"), { description = "Exit resize mode" })
+	hl.bind(mainMod .. " + SUPER_L", hl.dsp.submap("reset"), { release = true, description = "Exit resize mode" })
 end)
