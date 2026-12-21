@@ -511,3 +511,68 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+
+-------------------------------------
+---- TMUX-STYLE PREFIX (SUPER TAP) ----
+-------------------------------------
+-- Tap SUPER alone, then press one key. The keys follow the tmux defaults.
+-- tmux window = Hyprland workspace. tmux pane = Hyprland window.
+-- Recovery if stuck: hyprctl dispatch 'hl.dsp.submap("reset")'
+local PREFIX_SUBMAP = "prefix"
+local RESIZE_STEP = 20
+local windowFinder = "~/.scripts/hypr-window-finder.sh"
+
+-- Hyprland has no "new workspace" dispatcher. Focus the first empty workspace, then open a terminal.
+local function newWorkspaceWithTerminal()
+	hl.dispatch(hl.dsp.focus({ workspace = "empty" }))
+	hl.dispatch(hl.dsp.exec_cmd(terminal))
+end
+
+local function bindDigitsToWorkspaces()
+	for i = 1, 10 do
+		hl.bind(tostring(i % 10), hl.dsp.focus({ workspace = i }))
+	end
+end
+
+local function bindPaneKeys()
+	hl.bind("o", hl.dsp.window.cycle_next())
+	hl.bind("semicolon", hl.dsp.focus({ last = true }))
+	hl.bind("x", hl.dsp.window.close())
+	hl.bind("z", hl.dsp.window.fullscreen({ action = "toggle" }))
+	-- tmux Space is next-layout. With two panes it flips the split, the same as dwindle togglesplit.
+	hl.bind("space", hl.dsp.layout("togglesplit"))
+	hl.bind("SHIFT + bracketleft", hl.dsp.window.swap({ prev = true }))
+	hl.bind("SHIFT + bracketright", hl.dsp.window.swap({ next = true }))
+	hl.bind("left", hl.dsp.focus({ direction = "l" }))
+	hl.bind("right", hl.dsp.focus({ direction = "r" }))
+	hl.bind("up", hl.dsp.focus({ direction = "u" }))
+	hl.bind("down", hl.dsp.focus({ direction = "d" }))
+	hl.bind("CTRL + left", hl.dsp.window.resize({ x = -RESIZE_STEP, y = 0, relative = true }))
+	hl.bind("CTRL + right", hl.dsp.window.resize({ x = RESIZE_STEP, y = 0, relative = true }))
+	hl.bind("CTRL + up", hl.dsp.window.resize({ x = 0, y = -RESIZE_STEP, relative = true }))
+	hl.bind("CTRL + down", hl.dsp.window.resize({ x = 0, y = RESIZE_STEP, relative = true }))
+	-- "!" is SHIFT + 1. tmux break-pane moves a pane to its own window.
+	hl.bind("SHIFT + 1", hl.dsp.window.move({ workspace = "empty", follow = true }))
+end
+
+local function bindWindowKeys()
+	hl.bind("c", newWorkspaceWithTerminal)
+	hl.bind("n", hl.dsp.focus({ workspace = "e+1" }))
+	hl.bind("p", hl.dsp.focus({ workspace = "e-1" }))
+	hl.bind("l", hl.dsp.focus({ workspace = "previous" }))
+	-- tmux uses "w" for choose-tree. The user chose Tab.
+	hl.bind("Tab", hl.dsp.exec_cmd(windowFinder))
+	bindDigitsToWorkspaces()
+end
+
+-- The submap resets after one action, like a single tmux prefix key.
+-- Escape and a second SUPER tap cancel. The catchall cancels on any other key.
+-- Bind the catchall last so the specific binds above take priority.
+hl.bind(mainMod .. " + SUPER_L", hl.dsp.submap(PREFIX_SUBMAP), { release = true })
+hl.define_submap(PREFIX_SUBMAP, "reset", function()
+	bindWindowKeys()
+	bindPaneKeys()
+	hl.bind("Escape", hl.dsp.submap("reset"))
+	hl.bind(mainMod .. " + SUPER_L", hl.dsp.submap("reset"), { release = true })
+	hl.bind("catchall", hl.dsp.submap("reset"))
+end)
