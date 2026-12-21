@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: start-worker.sh --session <name> --worktree <path> --prompt-file <file>
 #                        --boss-pane <pane-id> [--agent claude|cursor|opencode] [--model <model>]
+#                        [--permission-mode <mode>]  (Claude only, for example plan)
 # Boss     -> Launcher: worker name, worktree, CLI, model, boss pane, prompt
 # Launcher -> OpenCode API: create session at explicit location (OpenCode only)
 # Launcher -> tmux: create pane; register pane, CLI, and Claude or OpenCode session ID
@@ -10,7 +11,7 @@ set -euo pipefail
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$script_dir/worker-cli.sh"
 fail() { echo "start-worker: $*" >&2; exit 1; }
-session='' worktree='' prompt_file='' boss_pane='' agent='' model=''
+session='' worktree='' prompt_file='' boss_pane='' agent='' model='' permission_mode=''
 while (( $# )); do
   [[ $# -ge 2 && -n "$2" ]] || fail "missing value for $1"
   case "$1" in
@@ -20,6 +21,7 @@ while (( $# )); do
     --boss-pane) boss_pane=$2 ;;
     --agent) agent=$2 ;;
     --model) model=$2 ;;
+    --permission-mode) permission_mode=$2 ;;
     *) fail "unknown option $1" ;;
   esac
   shift 2
@@ -39,8 +41,10 @@ esac
 command -v "$cli" >/dev/null || fail "$cli is not installed"
 # The OpenCode V2 TUI has no model option. Its model comes from the OpenCode configuration.
 [[ -z "$model" || "$agent" != opencode ]] || fail 'OpenCode has no --model option. Select the model in the OpenCode configuration.'
-model_args=()
-[[ -z "$model" ]] || model_args=(--model "$model")
+[[ -z "$permission_mode" || "$agent" == claude ]] || fail '--permission-mode works only with the Claude agent'
+cli_args=()
+[[ -z "$model" ]] || cli_args=(--model "$model")
+[[ -z "$permission_mode" ]] || cli_args+=(--permission-mode "$permission_mode")
 worktree=$(cd "$worktree" && pwd)
 report_command=$(printf '%q ' "$script_dir/report-to-boss.sh" --session "$session" --boss-pane "$boss_pane")
 prompt=$(cat "$prompt_file")
@@ -52,9 +56,9 @@ case "$agent" in
   claude)
     # A known session ID lets last-turn.sh read the transcript, not the pane.
     claude_session=$(uuidgen | tr '[:upper:]' '[:lower:]')
-    printf -v launch '%q ' claude -n "$session" --session-id "$claude_session" "${model_args[@]}" "$prompt"
+    printf -v launch '%q ' claude -n "$session" --session-id "$claude_session" "${cli_args[@]}" "$prompt"
     ;;
-  cursor) printf -v launch '%q ' cursor-agent "${model_args[@]}" "$prompt" ;;
+  cursor) printf -v launch '%q ' cursor-agent "${cli_args[@]}" "$prompt" ;;
   opencode)
     # Create at an explicit location: the shared server can have a different working directory.
     body=$(python3 -c 'import json,sys; print(json.dumps({"title":sys.argv[1],"location":{"directory":sys.argv[2]}}))' "$session" "$worktree")

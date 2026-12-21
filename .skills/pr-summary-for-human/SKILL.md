@@ -1,6 +1,6 @@
 ---
 name: pr-summary-for-human
-description: Posts a review summary of a PR as a general comment, and opens the comment in the browser. The summary has before and after Mermaid UML diagrams of each use case's execution path, with a short reason for each after change, the critical code to review, the trade-offs of the major decisions in non-functional terms, and the risks and gaps. Each review item, and each after sequence or activity diagram, links to its lines in the PR's Files changed tab. It does not approve or request changes. Use when asked to summarize a PR for review, or to diagram the before and after of a PR.
+description: Posts a review summary of a PR as a general comment, and opens the comment in the browser. The summary has before and after Mermaid UML diagrams of each use case's execution path, with a short reason for each after change, the critical code to review, the happy-path tests that prove each acceptance criterion, the trade-offs of the major decisions in non-functional terms, and the risks and gaps. Each review item, each proof test, and each after sequence or activity diagram links to its lines in the PR's Files changed tab. It does not approve or request changes. Use when asked to summarize a PR for review, or to diagram the before and after of a PR.
 ---
 
 # PR Summary For Human
@@ -17,6 +17,10 @@ And the next change:
 
 > Add a brief 1-2 sentence explanation for each "after" uml diagram explaining why the new behavior change was made and why it is necessary.
 
+And the next change:
+
+> Extend the skill to also include direct links to the files changed section for the most important happy path unit or integration tests that prove the branch's changes work. Ideally, it should be 1 per acceptance criteria case. If there are more than 5 then cap it at the 5 most important and make a note of this in the report. If there are none, either no AC or no corresponding tests, then make a note of this in the report.
+
 The target is in `$ARGUMENTS`: a PR number, a PR URL, a branch name, or nothing. Nothing means the PR of the current branch.
 
 Write all prose in ASD-STE100 Simplified Technical English. Do not apply STE to code identifiers or quoted text.
@@ -26,7 +30,7 @@ Write all prose in ASD-STE100 Simplified Technical English. Do not apply STE to 
 - Make one write only: a single general comment, with `gh pr comment`. Do not approve, request changes, add line comments, commit, push or change the code.
 - Post as soon as the comment is written and every diagram renders (step 6). The user does not want to see a draft first.
 - The target must have an open PR. If it has none, stop and tell the user.
-- Every claim must come from code you read. Give a link for each review item, each risk, and each after sequence or activity diagram.
+- Every claim must come from code you read. Give a link for each review item, each risk, each proof test, and each after sequence or activity diagram.
 - Say in the comment what you did not verify (for example, you did not run the tests).
 
 ## Steps
@@ -49,6 +53,12 @@ gh repo view --json nameWithOwner -q .nameWithOwner
 
 - If it is not checked out, use `gh pr diff <n>`, and read whole files with `gh api repos/<owner>/<repo>/contents/<path>?ref=<headRefOid> -q .content | base64 -d`.
 - Read the commit messages and the PR body. They state the intent. You compare the code against it in step 3.
+- Find the acceptance criteria (AC). Look in these sources, in this order:
+  1. The PR body: an "Acceptance criteria" section, a checklist, or Gherkin scenarios.
+  2. A linked GitHub issue: `gh issue view <n> --json title,body`.
+  3. A linked Notion ticket (`TKT-…`): read it with the `vs-notion` skill.
+
+  Give each AC a short name. If no source has AC, record "no AC".
 - Read the nearest `AGENTS.md` or `README.md` of the changed area for the domain words.
 
 ### 2. Read the code around the diff
@@ -59,6 +69,7 @@ A diff alone hides the execution path. For each changed production file:
 - Read the sibling paths that the diff did **not** change but that share the new concept. Example: the diff changes the Create handler, so read the Modify and Cancel handlers too. Gaps are often in the paths nobody touched.
 - `grep` each new field, method and type. Find every producer and every consumer. A field that is read but never written in production is a gap.
 - List the new test names: `git diff <base>...<head> -- '*.spec.*' '*.test.*' | grep -E '^\+\s*(it|test|describe)\('`. For each important test, check that it runs the production path. A test that builds its input by hand can pass when the real handler never produces that input.
+- For each AC, find the happy-path unit or integration test that runs the production path for it. Prefer a test that the PR adds or changes. A test that builds its input by hand, or that checks only an error path, is not proof. Record each AC that has no such test.
 
 ### 3. Decide the content
 
@@ -84,6 +95,12 @@ A diff alone hides the execution path. For each changed production file:
   - If no source states the reason, write the most likely reason and mark it "(inferred)". Then add a question for the author.
 - **Outcome table:** when the change alters results, show each input case with its before and after result.
 - **Review focus:** 4 to 8 places, in priority order, each with `path:line` or a line range, what to check, and why. Mark the 2 or 3 highest-risk places.
+- **Proof tests:** one happy-path unit or integration test for each AC, with `path:line` of its `it(` or `test(` line.
+  - More than 5 AC: keep the 5 most important. Put the AC of the main use case first, then the AC with the highest risk. Record the total number of AC for the cap note.
+  - An AC with no matching test: keep it in the list with "No matching test". Add a test-coverage row to Risks and gaps.
+  - No AC: list no tests. Record the none note "the PR has no acceptance criteria".
+  - AC, but no AC has a matching test: list no tests. Record the none note "no test in the PR proves the acceptance criteria".
+  - Do not make up AC from the code.
 - **Trade-offs:** one row per major decision. For each decision, name the non-functional requirement that it optimizes and the one that it sacrifices. Use the list: correctness, consistency, performance, scalability, availability, storage, compatibility, rollback, operability, maintainability, security. Add a short qualifier when one word is not clear (for example, "Performance (load on Redis)" against "Performance (CPU)").
   - A decision always has a cost. If you can not find the requirement that it sacrifices, read the code again. Do not leave the cell empty.
   - The two requirements can have the same name with different qualifiers. Example: "Correctness (step membership)" is optimized, and "Correctness (delivered rate)" is sacrificed.
@@ -114,6 +131,8 @@ Each `path` is relative to the repo root.
 
   `https://github.com/<owner>/<repo>/blob/<headRefOid>/<path>#L<line>` (for a range, `#L<start>-L<end>`).
 
+- **Proof tests:** use the same rules. Link to the `it(` or `test(` line. A test that the PR did not change gets the blob link and "(not in the diff)".
+
 - **Link text:** `path:line`. When the path is long, drop the leading folders up to the project folder (for example, `src/domain/position/position.ts:149`).
 
 ### 5. Write the comment
@@ -138,6 +157,17 @@ Write the comment to `<scratchpad>/pr-<n>-summary.md`, or to `${TMPDIR:-/tmp}/pr
   1. 🔴 **[path:line](link): `symbolName`**
      What to check, and why.
   ```
+
+- After the review focus and before the trade-offs, add the section `### Tests that prove the change`. Write each proof test as a numbered item:
+
+  ```markdown
+  1. **AC: <short AC name>**
+     [path:line](link): `it('test name')`. What the test proves, in one sentence.
+  ```
+
+  - For an AC with no matching test, write `No matching test.` in place of the link line.
+  - When you applied the cap, add this line below the list: `_The PR has <N> acceptance criteria. This list shows the 5 most important._`
+  - When you have no proof tests, write this line in place of the list: `_No proof tests: <none note>._`
 
 - Start the trade-offs section with the line "Each row names the non-functional requirement that the decision optimizes (⬆️) and the one that it sacrifices (⬇️)." Then use these columns, in this order:
 
@@ -233,4 +263,5 @@ In the reply, give:
 - The comment URL.
 - What the comment holds, in a short list.
 - The two or three findings that matter most, in plain words.
+- The number of proof tests. Give the cap note or the none note when one applies.
 - What you did not verify.
