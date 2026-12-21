@@ -89,7 +89,7 @@ if [[ "$do_sound" -eq 1 ]] && command -v paplay >/dev/null 2>&1; then
   sound=""
   case "$state" in
     done) sound="/usr/share/sounds/freedesktop/stereo/complete.oga" ;;
-    needs-input) sound="/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga" ;;
+    needs-input) sound="/usr/share/sounds/freedesktop/stereo/complete.oga" ;;
   esac
   if [[ -n "$sound" && -r "$sound" ]]; then
     paplay "$sound" 2>/dev/null || true
