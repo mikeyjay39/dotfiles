@@ -521,6 +521,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 local PREFIX_SUBMAP = "prefix"
 local RESIZE_STEP = 20
 local windowFinder = "~/.scripts/hypr-window-finder.sh"
+local moveWindowPrompt = "~/.scripts/hypr-move-window-prompt.sh"
 
 -- Hyprland has no "new workspace" dispatcher. Focus the first empty workspace, then open a terminal.
 local function newWorkspaceWithTerminal()
@@ -562,6 +563,8 @@ local function bindWindowKeys()
 	hl.bind("l", hl.dsp.focus({ workspace = "previous" }))
 	-- tmux uses "w" for choose-tree. The user chose Tab.
 	hl.bind("Tab", hl.dsp.exec_cmd(windowFinder))
+	-- tmux "." is move-window: it prompts for the target index.
+	hl.bind("period", hl.dsp.exec_cmd(moveWindowPrompt))
 	bindDigitsToWorkspaces()
 end
 
