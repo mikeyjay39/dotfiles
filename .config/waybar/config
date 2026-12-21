@@ -1,6 +1,7 @@
 {
   "layer": "top",
   "position": "top",
+  "fixed-center": false,
   "autohide": true,
   "autohide-blocked": false,
   "exclusive": true,
@@ -8,24 +9,16 @@
   "gtk-layer-shell": true,
   "modules-left": [
     "custom/archicon",
-    "hyprland/workspaces",
-    "clock",
-    "cpu",
-    "memory",
-    "disk",
-    "temperature",
-    "custom/weather",
-    "custom/currency"
+    "hyprland/workspaces"
   ],
   "modules-right": [
     "wlr/taskbar",
     "tray",
-    "idle_inhibitor",
-    "pulseaudio_slider",
-    "pulseaudio",
-    "network",
-    "battery",
-    "hyprland/language",
+    "clock",
+    "group/metrics",
+    "custom/weather",
+    "custom/currency",
+    "group/controls",
     "custom/powermenu"
   ],
   "custom/archicon": {
@@ -42,6 +35,14 @@
       "mode": "month"
     },
     "on-click": "brave https://calendar.proton.me/"
+  },
+  "group/metrics": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "memory", "disk", "temperature"]
+  },
+  "group/controls": {
+    "orientation": "horizontal",
+    "modules": ["idle_inhibitor", "pulseaudio_slider", "pulseaudio", "network", "battery", "hyprland/language"]
   },
   "cpu": {
     "format": "{usage}% ",
@@ -77,7 +78,7 @@
     "format": "{}"
   },
   "hyprland/workspaces": {
-    "format": "{name}",
+    "format": "{id}",
     "format-icons": {
       "default": "",
       "active": ""
@@ -124,10 +125,10 @@
     }
   },
   "network": {
-    "format": "{ifname}",
-    "format-ethernet": "{ifname} 󰈀",
+    "format": "󰖩",
+    "format-ethernet": "󰈀",
     "format-disconnected": " ",
-    "tooltip-format": " {ifname} via {gwaddr}",
+    "tooltip-format": " {ifname} {ipaddr}/{cidr} via {gwaddr}",
     "tooltip-format-ethernet": " {ifname} {ipaddr}/{cidr}",
     "tooltip-format-disconnected": "Disconnected",
     "max-length": 50

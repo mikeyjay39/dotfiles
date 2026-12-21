@@ -28,4 +28,4 @@ case $code in
   *) icon="❔"; condition="Unknown" ;;
 esac
 
-echo $CITY ${temp}°C $condition $icon 
+echo ${temp}°C $condition $icon 
