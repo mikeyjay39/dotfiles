@@ -412,11 +412,6 @@ hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "r" }), { description = "F
 hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "u" }), { description = "Focus up" })
 hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "d" }), { description = "Focus down" })
 
-hl.bind(mainMod .. " + left", hl.dsp.window.swap({ direction = "l" }), { description = "Swap with left window" })
-hl.bind(mainMod .. " + right", hl.dsp.window.swap({ direction = "r" }), { description = "Swap with right window" })
-hl.bind(mainMod .. " + up", hl.dsp.window.swap({ direction = "u" }), { description = "Swap with upper window" })
-hl.bind(mainMod .. " + down", hl.dsp.window.swap({ direction = "d" }), { description = "Swap with lower window" })
-
 -- move mouse with ydotool
 local accel_script = "~/.config/hypr/mouse_accel.sh"
 hl.bind("ALT + h", hl.dsp.exec_cmd("ydotool mousemove -x -$(" .. accel_script .. ") -y 0"), { repeating = true, description = "Move mouse left" })
