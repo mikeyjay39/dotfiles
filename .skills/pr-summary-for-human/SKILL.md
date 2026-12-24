@@ -82,8 +82,10 @@ A diff alone hides the execution path. For each changed production file:
     - `flowchart`: `style <id> stroke:<color>,stroke-width:2px`.
     - `sequenceDiagram`: put the new messages in a `rect rgba(<r>, <g>, <b>, 0.15)` … `end` block. A sequence diagram has no `style` statement, and a `style` line breaks the whole diagram.
   - Do not put a `;` in a sequence-diagram message or note. Mermaid reads it as the end of the line. Write "then" or "," in its place.
-  - Keep each line of a label to 24 characters or fewer. GitHub cuts off longer lines, and the render check in step 6 does not show it. Split a longer label with `<br/>`. This rule applies to:
-    - flowchart node and edge text: `A["Add lib to<br/>package.json"]`
+  - In a `flowchart`, put 1 word on each label line. GitHub cuts off the text in flowchart boxes, even short lines. Use `<br/>` in place of each space: `A["Add<br/>lib<br/>to<br/>package.json"]`.
+    - An identifier, or a call such as `load(ownsRoot)`, is 1 word.
+    - Write edge text as `-->|"text"|`, also with 1 word on each line.
+  - In other diagram types, keep each line of a label to 24 characters or fewer. GitHub cuts off longer lines, and the render check in step 6 does not show it. Split a longer label with `<br/>`. This rule applies to:
     - participant names: `participant G as injected-lib-paths<br/>generator`
     - sequence messages and notes: `P->>R: map exports<br/>to entry points`
     - `loop`, `alt`, `else` and `opt` labels
@@ -191,17 +193,21 @@ GitHub shows a parse error in place of a diagram that Mermaid can not read. GitH
    awk -v d=<scratchpad>/mmd '/^```mermaid/{n++; f=sprintf("%s/d%02d.mmd",d,n); inb=1; next} /^```/{if(inb){inb=0; close(f)}; next} inb{print > f}' <file>
    ````
 
-2. Check the length of each label line. The check prints each line longer than 24 characters, with its file and line number. No output means all labels are OK:
+2. Check each label line. The check prints each line longer than 24 characters, and each flowchart line with more than 1 word, with its file and line number. No output means all labels are OK:
 
    ```bash
    for f in <scratchpad>/mmd/d*.mmd; do
      awk -v f="$f" -v max=24 '
        function check(label,  n, parts, i) {
          n = split(label, parts, /<br\/?>/)
-         for (i = 1; i <= n; i++)
+         for (i = 1; i <= n; i++) {
            if (length(parts[i]) > max) printf "%s:%d: %d chars: %s\n", f, NR, length(parts[i]), parts[i]
+           if (flowchart && parts[i] ~ /[^[:space:]][[:space:]]+[^[:space:]]/) printf "%s:%d: more than 1 word: %s\n", f, NR, parts[i]
+         }
        }
+       NR == 1 { flowchart = ($0 ~ /^[[:space:]]*(flowchart|graph)/); next }
        /^[[:space:]]*(style|classDef|linkStyle|rect|end|%%)/ { next }
+       flowchart && /\|[^|]*\|/ { s = $0; while (match(s, /\|[^|]*\|/)) { t = substr(s, RSTART + 1, RLENGTH - 2); gsub(/"/, "", t); check(t); s = substr(s, RSTART + RLENGTH) }; gsub(/\|[^|]*\|/, "") }
        /"/ { s = $0; while (match(s, /"[^"]*"/)) { check(substr(s, RSTART + 1, RLENGTH - 2)); s = substr(s, RSTART + RLENGTH) }; next }
        /^[[:space:]]*(loop|alt|else|opt|par|critical) / { t = $0; sub(/^[[:space:]]*[a-z]+ /, "", t); check(t); next }
        / as / { t = $0; sub(/.* as /, "", t); check(t); next }
@@ -227,6 +233,8 @@ GitHub shows a parse error in place of a diagram that Mermaid can not read. GitH
      pnpm dlx @mermaid-js/mermaid-cli@11.4.2 -q -p <scratchpad>/puppeteer.json -i "$f" -o "${f%.mmd}.svg" 2>&1 | grep -A3 'Error:' && echo "$f FAIL" || echo "$f OK"
    done
    ```
+
+   If every file fails with `corepack not found`, the fault is in pnpm, not in the diagrams. Use `npx -y` in place of `pnpm dlx`, and render again.
 
 5. For each failed diagram, fix the block in `<file>`. Then do steps 1, 2 and 4 again, until every diagram is OK. Common causes:
    - A `style` line in a `sequenceDiagram`. Use a `rect` block.
