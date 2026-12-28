@@ -27,3 +27,7 @@ __pycache__/
 /.config/github-copilot/
 /.config/go/telemetry/
 /.config/google-chrome-for-testing/
+
+# Wallpaper media is too large for git.
+/.config/hypr/modules/wallpaper/*.gif
+/.config/hypr/modules/wallpaper/*.mp4
