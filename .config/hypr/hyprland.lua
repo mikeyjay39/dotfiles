@@ -257,7 +257,7 @@ while [ "$i" -lt 50 ]; do
 	i=$((i + 1))
 	sleep 0.1
 done
-awww img "$HOME/.config/hypr/modules/wallpaper/bible.gif"
+awww img "$HOME/.config/hypr/modules/wallpaper/crossesonhill.gif"
 wait "$pid"']])
 	hl.exec_cmd('sh -c "sleep 2 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 30%"')
 	hl.exec_cmd("blueman-applet")
@@ -395,7 +395,11 @@ hl.bind(mainMod .. " + XF86AudioMute", hl.dsp.exec_cmd(terminal), { description 
 hl.bind(mainMod .. " + Z", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Toggle fullscreen" })
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
 hl.bind("CTRL + M", hl.dsp.exec_cmd("wl-kbptr -o modes=tile,click"), { description = "Click with keyboard" })
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("wl-kbptr -o modes=tile,bisect,click"), { description = "Click with keyboard (bisect)" })
+hl.bind(
+	mainMod .. " + M",
+	hl.dsp.exec_cmd("wl-kbptr -o modes=tile,bisect,click"),
+	{ description = "Click with keyboard (bisect)" }
+)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "Open file manager" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu), { description = "Open app launcher" })
@@ -404,7 +408,11 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseud
 hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd("~/.config/wofi/powermenu.sh"), { description = "Open power menu" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser), { description = "Open browser" })
 hl.bind("SUPER + D", hl.dsp.exec_cmd("makoctl dismiss"), { description = "Dismiss notification" })
-hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"), { description = "Screenshot region to clipboard" })
+hl.bind(
+	"PRINT",
+	hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"),
+	{ description = "Screenshot region to clipboard" }
+)
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.scripts/toggle-theme.sh"), { description = "Toggle light/dark theme" })
 
 hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "l" }), { description = "Focus left" })
@@ -414,21 +422,49 @@ hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "d" }), { description = "F
 
 -- move mouse with ydotool
 local accel_script = "~/.config/hypr/mouse_accel.sh"
-hl.bind("ALT + h", hl.dsp.exec_cmd("ydotool mousemove -x -$(" .. accel_script .. ") -y 0"), { repeating = true, description = "Move mouse left" })
-hl.bind("ALT + l", hl.dsp.exec_cmd("ydotool mousemove -x $(" .. accel_script .. ") -y 0"), { repeating = true, description = "Move mouse right" })
-hl.bind("ALT + k", hl.dsp.exec_cmd("ydotool mousemove -x -0 -y -$(" .. accel_script .. ")"), { repeating = true, description = "Move mouse up" })
-hl.bind("ALT + j", hl.dsp.exec_cmd("ydotool mousemove -x -0 -y $(" .. accel_script .. ")"), { repeating = true, description = "Move mouse down" })
+hl.bind(
+	"ALT + h",
+	hl.dsp.exec_cmd("ydotool mousemove -x -$(" .. accel_script .. ") -y 0"),
+	{ repeating = true, description = "Move mouse left" }
+)
+hl.bind(
+	"ALT + l",
+	hl.dsp.exec_cmd("ydotool mousemove -x $(" .. accel_script .. ") -y 0"),
+	{ repeating = true, description = "Move mouse right" }
+)
+hl.bind(
+	"ALT + k",
+	hl.dsp.exec_cmd("ydotool mousemove -x -0 -y -$(" .. accel_script .. ")"),
+	{ repeating = true, description = "Move mouse up" }
+)
+hl.bind(
+	"ALT + j",
+	hl.dsp.exec_cmd("ydotool mousemove -x -0 -y $(" .. accel_script .. ")"),
+	{ repeating = true, description = "Move mouse down" }
+)
 
 -- Scroll Down
-hl.bind("ALT + u", hl.dsp.exec_cmd("sh -c 'ydotool mousemove -w -- 0 3'"), { repeating = true, description = "Scroll down" })
+hl.bind(
+	"ALT + u",
+	hl.dsp.exec_cmd("sh -c 'ydotool mousemove -w -- 0 3'"),
+	{ repeating = true, description = "Scroll down" }
+)
 
 -- Scroll Up
-hl.bind("ALT + d", hl.dsp.exec_cmd("sh -c 'ydotool mousemove -w -- 0 -3'"), { repeating = true, description = "Scroll up" })
+hl.bind(
+	"ALT + d",
+	hl.dsp.exec_cmd("sh -c 'ydotool mousemove -w -- 0 -3'"),
+	{ repeating = true, description = "Scroll up" }
+)
 
 -- mouse left click
 hl.bind("ALT + return", hl.dsp.exec_cmd("ydotool click 0xC0"), { repeating = true, description = "Left click" })
 -- mouse right click
-hl.bind("ALT + SHIFT + return", hl.dsp.exec_cmd("ydotool click 0xC1"), { repeating = true, description = "Right click" })
+hl.bind(
+	"ALT + SHIFT + return",
+	hl.dsp.exec_cmd("ydotool click 0xC1"),
+	{ repeating = true, description = "Right click" }
+)
 hl.bind(
 	"ALT + h + j",
 	hl.dsp.exec_cmd("ydotool mousemove -x -$(" .. accel_script .. ") -y $(" .. accel_script .. ")"),
@@ -456,11 +492,19 @@ hl.bind(mainMod .. " + SHIFT + T", hl.dsp.layout("togglesplit"), { description =
 for i = 1, 10 do
 	local key = i % 10
 	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }), { description = "Go to workspace " .. i })
-	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
+	hl.bind(
+		mainMod .. " + SHIFT + " .. key,
+		hl.dsp.window.move({ workspace = i }),
+		{ description = "Move window to workspace " .. i }
+	)
 end
 
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { description = "Toggle scratchpad" })
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Move window to scratchpad" })
+hl.bind(
+	mainMod .. " + SHIFT + S",
+	hl.dsp.window.move({ workspace = "special:magic" }),
+	{ description = "Move window to scratchpad" }
+)
 
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
@@ -468,11 +512,31 @@ hl.bind("ALT + SHIFT + tab", hl.dsp.focus({ workspace = "e+1" }), { description 
 hl.bind("ALT + tab", hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle(), { description = "Toggle group" })
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.window.move({ out_of_group = true }), { description = "Move window out of group" })
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ into_group = "l" }), { description = "Move window into group on the left" })
-hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ into_group = "d" }), { description = "Move window into group below" })
-hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ into_group = "u" }), { description = "Move window into group above" })
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ into_group = "r" }), { description = "Move window into group on the right" })
+hl.bind(
+	mainMod .. " + SHIFT + G",
+	hl.dsp.window.move({ out_of_group = true }),
+	{ description = "Move window out of group" }
+)
+hl.bind(
+	mainMod .. " + SHIFT + H",
+	hl.dsp.window.move({ into_group = "l" }),
+	{ description = "Move window into group on the left" }
+)
+hl.bind(
+	mainMod .. " + SHIFT + J",
+	hl.dsp.window.move({ into_group = "d" }),
+	{ description = "Move window into group below" }
+)
+hl.bind(
+	mainMod .. " + SHIFT + K",
+	hl.dsp.window.move({ into_group = "u" }),
+	{ description = "Move window into group above" }
+)
+hl.bind(
+	mainMod .. " + SHIFT + L",
+	hl.dsp.window.move({ into_group = "r" }),
+	{ description = "Move window into group on the right" }
+)
 hl.bind(mainMod .. " + SHIFT + tab", hl.dsp.group.prev(), { description = "Previous window in group" })
 hl.bind(mainMod .. " + tab", hl.dsp.group.next(), { description = "Next window in group" })
 
@@ -499,8 +563,16 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true, description = "Toggle microphone mute" }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true, description = "Brightness up" })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true, description = "Brightness down" })
+hl.bind(
+	"XF86MonBrightnessUp",
+	hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),
+	{ locked = true, repeating = true, description = "Brightness up" }
+)
+hl.bind(
+	"XF86MonBrightnessDown",
+	hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),
+	{ locked = true, repeating = true, description = "Brightness down" }
+)
 
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, description = "Next track" })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Play/pause" })
@@ -593,7 +665,11 @@ local function bindPaneKeys()
 	-- tmux "E" is select-layout -E (spread panes evenly).
 	hl.bind("SHIFT + e", evenOutSplits, { description = "Even out splits" })
 	-- "!" is SHIFT + 1. tmux break-pane moves a pane to its own window.
-	hl.bind("SHIFT + 1", hl.dsp.window.move({ workspace = "empty", follow = true }), { description = "Move window to an empty workspace" })
+	hl.bind(
+		"SHIFT + 1",
+		hl.dsp.window.move({ workspace = "empty", follow = true }),
+		{ description = "Move window to an empty workspace" }
+	)
 end
 
 local function bindWindowKeys()
