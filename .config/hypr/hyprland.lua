@@ -257,7 +257,7 @@ while [ "$i" -lt 50 ]; do
 	i=$((i + 1))
 	sleep 0.1
 done
-awww img "$HOME/.config/hypr/modules/wallpaper/crossesonhill.gif"
+awww img "$HOME/.config/hypr/modules/wallpaper/lake-church.gif"
 wait "$pid"']])
 	hl.exec_cmd('sh -c "sleep 2 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 30%"')
 	hl.exec_cmd("blueman-applet")
